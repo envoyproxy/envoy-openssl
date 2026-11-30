@@ -24,6 +24,14 @@ namespace CertUtility = Envoy::Extensions::TransportSockets::Tls::Utility;
 
 class OcspFullResponseParsingTest : public testing::Test {
 public:
+  OcspFullResponseParsingTest() {
+    // Pin the clock inside the validity window of the checked-in OCSP responses
+    // (thisUpdate 2024-10-22, nextUpdate 2026-10-22) so the tests do not start
+    // failing once the test data expires.
+    time_system_.setSystemTime(
+        absl::ToChronoTime(TestUtility::parseTime("2025 10 22", "%Y %m %d")));
+  }
+
   std::string fullPath(std::string filename) {
     return TestEnvironment::substitute("{{ test_rundir }}/test/common/tls/ocsp/test_data/" +
                                        filename);
